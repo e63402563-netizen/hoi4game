@@ -1,1 +1,268 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hearts of Iron: Кликер</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#1c2417;color:#e8e6d0;font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.top{padding:14px;text-align:center;background:#2a3322;border-bottom:2px solid #5a6b3f}
+.coins{font-size:30px;font-weight:700;color:#f2c94c}
+.sub{font-size:13px;opacity:.85;margin-top:4px}
+.loc{font-size:13px;margin-top:4px;color:#9fc27a}
+.tabs{display:flex;background:#2a3322}
+.tabs button{flex:1;padding:12px 4px;border:0;background:none;color:#e8e6d0;font-size:13px}
+.tabs button.on{background:#4a5a33;font-weight:700}
+main{flex:1;padding:12px;overflow-y:auto}
+.clickwrap{display:flex;justify-content:center;align-items:center;height:60vw;max-height:300px;position:relative}
+#clk{width:min(60vw,250px);height:min(60vw,250px);border-radius:50%;border:6px solid #8a9a5f;background:radial-gradient(#6b7d44,#3d4a28);font-size:64px;color:#fff;transition:transform .05s}
+#clk:active{transform:scale(.93)}
+.pop{position:absolute;font-weight:700;color:#f2c94c;font-size:22px;pointer-events:none;animation:up .8s forwards}
+@keyframes up{to{transform:translateY(-90px);opacity:0}}
+.item{display:flex;justify-content:space-between;align-items:center;background:#2a3322;border:1px solid #4a5a33;border-radius:10px;padding:12px;margin-bottom:8px}
+.item.off{opacity:.45}
+.item.done{border-color:#9fc27a}
+.item .d{font-size:12px;opacity:.8;margin-top:2px}
+.item b{font-size:15px}
+.price{white-space:nowrap;font-weight:700;color:#f2c94c;margin-left:8px}
+h3{margin:4px 0 10px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="coins" id="coins">0</div>
+  <div class="sub" id="sub"></div>
+  <div class="loc" id="loc"></div>
+</div>
+<div class="tabs" id="tabs">
+  <button data-t="click" class="on">💥 Клик</button>
+  <button data-t="up">🛠 Улучшения</button>
+  <button data-t="ch">🎖 Командиры</button>
+  <button data-t="lc">🗺 Локации</button>
+</div>
+<main id="main"></main>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+const UP = [
+  {id:'prop',n:'📢 Пропаганда',c:15,click:1,inc:0},
+  {id:'recruit',n:'🪖 Призыв',c:100,click:3,inc:0},
+  {id:'factory',n:'🏭 Военный завод',c:60,click:0,inc:1},
+  {id:'dock',n:'⚓ Верфь',c:400,click:0,inc:6},
+  {id:'air',n:'✈️ Аэродром',c:2000,click:0,inc:30},
+];
+const CH = [
+  {id:'guderian',n:'🛡 Гудериан',c:1500,inc:15},
+  {id:'rommel',n:'🏜 Роммель',c:6000,inc:60},
+  {id:'zhukov',n:'❄️ Жуков',c:20000,inc:200},
+  {id:'patton',n:'⭐ Паттон',c:60000,inc:600},
+  {id:'monty',n:'🎖 Монтгомери',c:200000,inc:2000},
+];
+const LC = [
+  {id:'home',n:'🏠 Родная страна',c:0,m:1},
+  {id:'poland',n:'🇵🇱 Польша',c:5000,m:1.5},
+  {id:'france',n:'🇫🇷 Франция',c:25000,m:2},
+  {id:'africa',n:'🏜 Северная Африка',c:100000,m:3},
+  {id:'east',n:'❄️ Восточный фронт',c:400000,m:5},
+  {id:'world',n:'🌍 Весь мир',c:2000000,m:10},
+];
+
+let S = {coins:0, up:{}, ch:[], lc:['home'], t:Date.now()};
+try {
+  const raw = localStorage.getItem('hoi4save');
+  if (raw) S = Object.assign(S, JSON.parse(raw));
+} catch (e) {}
+const save = () => { try { localStorage.setItem('hoi4save', JSON.stringify(S)); } catch (e) {} };
+
+const mult = () => Math.max(...S.lc.map(id => LC.find(l => l.id === id).m));
+const clickP = () => Math.floor((1 + UP.reduce((a,u) => a + u.click*(S.up[u.id]||0), 0)) * mult());
+const inc = () => (UP.reduce((a,u) => a + u.inc*(S.up[u.id]||0), 0)
+  + CH.reduce((a,c) => a + (S.ch.includes(c.id) ? c.inc : 0), 0)) * mult();
+const upCost = u => Math.floor(u.c * Math.pow(1.15, S.up[u.id]||0));
+
+function fmt(n) {
+  if (n >= 1e9) return (n/1e9).toFixed(2) + ' млрд';
+  if (n >= 1e6) return (n/1e6).toFixed(2) + ' млн';
+  if (n >= 1e3) return (n/1e3).toFixed(2) + ' тыс';
+  return Math.floor(n).toString();
+}
+
+let tab = 'click';
+const $ = id => document.getElementById(id);
+
+function header() {
+  $('coins').textContent = '💰 ' + fmt(S.coins);
+  $('sub').textContent = `👆 ${fmt(clickP())} за клик  •  ⏱ ${fmt(inc())}/сек`;
+  const best = LC.filter(l => S.lc.includes(l.id)).sort((a,b) => b.m - a.m)[0];
+  $('loc').textContent = `🗺 ${best.n} (×${best.m})`;
+}
+
+function item(name, desc, price, attrs, cls) {
+  return `<div class="item ${cls||''}" ${attrs}>
+    <div><b>${name}</b><div class="d">${desc}</div></div>
+    <div class="price">${price}</div></div>`;
+}
+
+function render() {
+  const m = $('main');
+  if (tab === 'click') {
+    m.innerHTML = '<div class="clickwrap"><button id="clk">🎖</button></div>';
+    $('clk').addEventListener('click', e => {
+      const v = clickP();
+      S.coins += v;
+      header();
+      const p = document.createElement('div');
+      p.className = 'pop';
+      p.textContent = '+' + fmt(v);
+      p.style.left = (30 + Math.random()*40) + '%';
+      p.style.top = '30%';
+      m.querySelector('.clickwrap').appendChild(p);
+      setTimeout(() => p.remove(), 800);
+      if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} }
+    });
+  } else if (tab === 'up') {
+    m.innerHTML = '<h3>Улучшения</h3>' + UP.map(u => {
+      const l = S.up[u.id] || 0;
+      const d = (u.click ? `+${u.click} к клику ` : '') + (u.inc ? `+${u.inc}/сек ` : '') + `• ур. ${l}`;
+      return item(u.n, d, fmt(upCost(u)) + '💰', `data-k="up" data-id="${u.id}" data-cost="${upCost(u)}"`);
+    }).join('');
+  } else if (tab === 'ch') {
+    m.inn<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hearts of Iron: Кликер</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#1c2417;color:#e8e6d0;font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.top{padding:14px;text-align:center;background:#2a3322;border-bottom:2px solid #5a6b3f}
+.coins{font-size:30px;font-weight:700;color:#f2c94c}
+.sub{font-size:13px;opacity:.85;margin-top:4px}
+.loc{font-size:13px;margin-top:4px;color:#9fc27a}
+.tabs{display:flex;background:#2a3322}
+.tabs button{flex:1;padding:12px 4px;border:0;background:none;color:#e8e6d0;font-size:13px}
+.tabs button.on{background:#4a5a33;font-weight:700}
+main{flex:1;padding:12px;overflow-y:auto}
+.clickwrap{display:flex;justify-content:center;align-items:center;height:60vw;max-height:300px;position:relative}
+#clk{width:min(60vw,250px);height:min(60vw,250px);border-radius:50%;border:6px solid #8a9a5f;background:radial-gradient(#6b7d44,#3d4a28);font-size:64px;color:#fff;transition:transform .05s}
+#clk:active{transform:scale(.93)}
+.pop{position:absolute;font-weight:700;color:#f2c94c;font-size:22px;pointer-events:none;animation:up .8s forwards}
+@keyframes up{to{transform:translateY(-90px);opacity:0}}
+.item{display:flex;justify-content:space-between;align-items:center;background:#2a3322;border:1px solid #4a5a33;border-radius:10px;padding:12px;margin-bottom:8px}
+.item.off{opacity:.45}
+.item.done{border-color:#9fc27a}
+.item .d{font-size:12px;opacity:.8;margin-top:2px}
+.item b{font-size:15px}
+.price{white-space:nowrap;font-weight:700;color:#f2c94c;margin-left:8px}
+h3{margin:4px 0 10px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="coins" id="coins">0</div>
+  <div class="sub" id="sub"></div>
+  <div class="loc" id="loc"></div>
+</div>
+<div class="tabs" id="tabs">
+  <button data-t="click" class="on">💥 Клик</button>
+  <button data-t="up">🛠 Улучшения</button>
+  <button data-t="ch">🎖 Командиры</button>
+  <button data-t="lc">🗺 Локации</button>
+</div>
+<main id="main"></main>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+const UP = [
+  {id:'prop',n:'📢 Пропаганда',c:15,click:1,inc:0},
+  {id:'recruit',n:'🪖 Призыв',c:100,click:3,inc:0},
+  {id:'factory',n:'🏭 Военный завод',c:60,click:0,inc:1},
+  {id:'dock',n:'⚓ Верфь',c:400,click:0,inc:6},
+  {id:'air',n:'✈️ Аэродром',c:2000,click:0,inc:30},
+];
+const CH = [
+  {id:'guderian',n:'🛡 Гудериан',c:1500,inc:15},
+  {id:'rommel',n:'🏜 Роммель',c:6000,inc:60},
+  {id:'zhukov',n:'❄️ Жуков',c:20000,inc:200},
+  {id:'patton',n:'⭐ Паттон',c:60000,inc:600},
+  {id:'monty',n:'🎖 Монтгомери',c:200000,inc:2000},
+];
+const LC = [
+  {id:'home',n:'🏠 Родная страна',c:0,m:1},
+  {id:'poland',n:'🇵🇱 Польша',c:5000,m:1.5},
+  {id:'france',n:'🇫🇷 Франция',c:25000,m:2},
+  {id:'africa',n:'🏜 Северная Африка',c:100000,m:3},
+  {id:'east',n:'❄️ Восточный фронт',c:400000,m:5},
+  {id:'world',n:'🌍 Весь мир',c:2000000,m:10},
+];
+
+let S = {coins:0, up:{}, ch:[], lc:['home'], t:Date.now()};
+try {
+  const raw = localStorage.getItem('hoi4save');
+  if (raw) S = Object.assign(S, JSON.parse(raw));
+} catch (e) {}
+const save = () => { try { localStorage.setItem('hoi4save', JSON.stringify(S)); } catch (e) {} };
+
+const mult = () => Math.max(...S.lc.map(id => LC.find(l => l.id === id).m));
+const clickP = () => Math.floor((1 + UP.reduce((a,u) => a + u.click*(S.up[u.id]||0), 0)) * mult());
+const inc = () => (UP.reduce((a,u) => a + u.inc*(S.up[u.id]||0), 0)
+  + CH.reduce((a,c) => a + (S.ch.includes(c.id) ? c.inc : 0), 0)) * mult();
+const upCost = u => Math.floor(u.c * Math.pow(1.15, S.up[u.id]||0));
+
+function fmt(n) {
+  if (n >= 1e9) return (n/1e9).toFixed(2) + ' млрд';
+  if (n >= 1e6) return (n/1e6).toFixed(2) + ' млн';
+  if (n >= 1e3) return (n/1e3).toFixed(2) + ' тыс';
+  return Math.floor(n).toString();
+}
+
+let tab = 'click';
+const $ = id => document.getElementById(id);
+
+function header() {
+  $('coins').textContent = '💰 ' + fmt(S.coins);
+  $('sub').textContent = `👆 ${fmt(clickP())} за клик  •  ⏱ ${fmt(inc())}/сек`;
+  const best = LC.filter(l => S.lc.includes(l.id)).sort((a,b) => b.m - a.m)[0];
+  $('loc').textContent = `🗺 ${best.n} (×${best.m})`;
+}
+
+function item(name, desc, price, attrs, cls) {
+  return `<div class="item ${cls||''}" ${attrs}>
+    <div><b>${name}</b><div class="d">${desc}</div></div>
+    <div class="price">${price}</div></div>`;
+}
+
+function render() {
+  const m = $('main');
+  if (tab === 'click') {
+    m.innerHTML = '<div class="clickwrap"><button id="clk">🎖</button></div>';
+    $('clk').addEventListener('click', e => {
+      const v = clickP();
+      S.coins += v;
+      header();
+      const p = document.createElement('div');
+      p.className = 'pop';
+      p.textContent = '+' + fmt(v);
+      p.style.left = (30 + Math.random()*40) + '%';
+      p.style.top = '30%';
+      m.querySelector('.clickwrap').appendChild(p);
+      setTimeout(() => p.remove(), 800);
+      if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} }
+    });
+  } else if (tab === 'up') {
+    m.innerHTML = '<h3>Улучшения</h3>' + UP.map(u => {
+      const l = S.up[u.id] || 0;
+      const d = (u.click ? `+${u.click} к клику ` : '') + (u.inc ? `+${u.inc}/сек ` : '') + `• ур. ${l}`;
+      return item(u.n, d, fmt(upCost(u)) + '💰', `data-k="up" data-id="${u.id}" data-cost="${upCost(u)}"`);
+    }).join('');
+  } else if (tab === 'ch') {
+    m.inn
