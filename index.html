@@ -71,8 +71,7 @@ var tg=window.Telegram&&window.Telegram.WebApp;
 try{if(tg){tg.ready();tg.expand();}}catch(e){}
 
 // Адрес базы Firebase Realtime Database для общей таблицы лидеров.
-// Пока пусто — рейтинг показывает только тебя.
-var DB_URL="";
+var DB_URL="https://hoi4league-default-rtdb.firebaseio.com";
 
 var UP=[
  {id:'prop',n:'📢 Пропаганда',c:15,click:1,inc:0},
@@ -209,20 +208,4 @@ $('nm').addEventListener('click',function(){$('ni').value=S.name;$('md').style.d
 $('no').addEventListener('click',function(){$('md').style.display='none'});
 $('ok').addEventListener('click',function(){
  var n=clean($('ni').value);if(n)S.name=n;
- $('md').style.display='none';save();head();push();if(tab==='top')top();
-});
-
-var lastPush=0;
-setInterval(function(){
- var now=Date.now();earn((now-S.t)/1000*inc());S.t=now;
- head();afford();
- if(now-lastPush>30000){lastPush=now;push()}
-},500);
-setInterval(save,5000);
-document.addEventListener('visibilitychange',function(){save();if(document.hidden)push()});
-
-render();
-})();
-</script>
-</body>
-  </html>
+ $('md').style.display='none';save();head();push();if(tab==='top')top()
