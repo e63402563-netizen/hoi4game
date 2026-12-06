@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hearts of Iron: Кликер</title>
+<style>
+:root{--bg:#0d130c;--card:#1a2417;--line:#3c4d2c;--gold:#ffd23f;--grn:#7bd06b;--org:#ff9f1c;--tx:#ecebd8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--tx);font-family:system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;background:radial-gradient(circle at 50% 35%,#223019 0,#0d130c 70%)}
+#err{display:none;background:#b00020;color:#fff;font-size:12px;padding:6px 10px}
+.bar{display:flex;gap:8px;padding:10px 12px 0}
+.chip{flex:1;min-width:0;background:rgba(26,36,23,.9);border:1px solid var(--line);border-radius:22px;padding:10px 12px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.chip.rk{border-color:#8a7a2a;color:var(--gold);text-align:center}
+#sc{text-align:center;font-size:clamp(32px,12vw,54px);font-weight:800;color:var(--gold);text-shadow:0 0 18px rgba(255,210,63,.35);margin-top:10px}
+.rates{text-align:center;font-weight:700}
+.rates .g{color:var(--grn);margin-right:14px}.rates .o{color:var(--org)}
+#tp{text-align:center;opacity:.6;font-size:12px;margin-top:4px}
+main{flex:1;overflow-y:auto;padding:10px 12px}
+.stage{height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#clk{width:min(66vw,42vh,280px);aspect-ratio:1;border-radius:50%;border:5px solid #111;font-size:min(28vw,120px);background:radial-gradient(circle at 35% 30%,#8fa35a,#4f6130 60%,#33401f);box-shadow:0 0 50px rgba(255,210,63,.35);color:#fff;transition:transform .06s}
+#clk:active{transform:scale(.94)}
+.pop{position:absolute;font-weight:800;font-size:24px;color:var(--gold);pointer-events:none;animation:up .8s forwards}
+@keyframes up{to{transform:translateY(-110px);opacity:0}}
+h3{margin:2px 0 10px;font-size:15px}
+.item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.item.off{opacity:.45}.item.done,.item.me{border-color:var(--gold)}
+.item .d{font-size:12px;opacity:.75;margin-top:2px}
+.price{white-space:nowrap;font-weight:700;color:var(--gold);margin-left:10px}
+.note{font-size:12px;opacity:.8;background:#2b2a12;border-radius:10px;padding:8px;margin-bottom:10px}
+nav{display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#0a0f09;border-top:1px solid var(--line)}
+nav button{flex:1;border:0;border-radius:14px;background:var(--card);color:var(--tx);padding:8px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{background:var(--gold);color:#111;font-weight:700}
+#md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;z-index:9}
+#md div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(86vw,340px)}
+#md input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d130c;color:var(--tx);font-size:16px;margin:10px 0}
+#md button{border:0;border-radius:10px;padding:10px 16px;font-weight:700;margin-right:8px}
+</style>
+<script>
+window.onerror=function(m,s,l){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent='Ошибка: '+m+' (строка '+l+')'}};
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div id="err"></div>
+<div class="bar"><button class="chip" id="nm"></button><div class="chip rk" id="rk"></div></div>
+<div id="sc">0</div>
+<div class="rates"><span class="g" id="g"></span><span class="o" id="o"></span></div>
+<div id="tp"></div>
+<main id="main"></main>
+<nav id="nav">
+  <button data-t="tap" class="on"><span>🪖</span>Тап</button>
+  <button data-t="up"><span>🏭</span>Бусты</button>
+  <button data-t="ch"><span>🎖</span>Командиры</button>
+  <button data-t="lc"><span>🗺</span>Карта</button>
+  <button data-t="top"><span>🏆</span>Лига</button>
+</nav>
+<div id="md"><div>
+  <b>Игровой ник</b>
+  <input id="ni" maxlength="16" placeholder="Введи ник">
+  <button id="ok" style="background:var(--gold)">Сохранить</button>
+  <button id="no" style="background:#333;color:#fff">Отмена</button>
+</div></div>
+
+<script>
+(function(){
+var tg=window.Telegram&&window.Telegram.WebApp;
+try{if(tg){tg.ready();tg.expand();}}catch(e){}
+
+// Адрес базы Firebase Realtime Database для общей таблицы лидеров.
+// Пока пусто — рейтинг показывает только тебя.
+var DB_URL="";
+
+var UP=[
+ {id:'prop',n:'📢 Пропаганда',c:15,click:1,inc:0},
+ {id:'recruit',n:'🪖 Призыв',c:100,click:3,inc:0},
+ {id:'factory',n:'🏭 Военный завод',c:60,click:0,inc:1},
+ {id:'dock',n:'⚓ Верфь',c:400,click:0,inc:6},
+ {id:'air',n:'✈️ Аэродром',c:2000,click:0,inc:30}];
+var CH=[
+ {id:'guderian',n:'🛡 Гудериан',c:1500,inc:15},
+ {id:'rommel',n:'🏜 Роммель',c:6000,inc:60},
+ {id:'zhukov',n:'❄️ Жуков',c:20000,inc:200},
+ {id:'patton',n:'⭐ Паттон',c:60000,inc:600},
+ {id:'monty',n:'🎖 Монтгомери',c:200000,inc:2000}];
+var LC=[
+ {id:'home',n:'🏠 Родная страна',c:0,m:1},
+ {id:'poland',n:'🇵🇱 Польша',c:5000,m:1.5},
+ {id:'france',n:'🇫🇷 Франция',c:25000,m:2},
+ {id:'africa',n:'🏜 Северная Африка',c:100000,m:3},
+ {id:'east',n:'❄️ Восточный фронт',c:400000,m:5},
+ {id:'world',n:'🌍 Весь мир',c:2000000,m:10}];
+var RANKS=[[0,'Рядовой'],[1e3,'Сержант'],[2e4,'Лейтенант'],[2e5,'Капитан'],[2e6,'Майор'],[2e7,'Полковник'],[2e8,'Генерал'],[2e9,'Маршал']];
+
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var clean=function(s){return String(s).replace(/[<>]/g,'').trim().slice(0,16)};
+
+var S={coins:0,total:0,taps:0,up:{},ch:[],lc:['home'],t:Date.now(),name:'',id:''};
+try{var raw=localStorage.getItem('hoi4save2')||localStorage.getItem('hoi4save');if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
+if(!S.total||S.total<S.coins)S.total=S.coins;
+var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+if(!S.id)S.id=u?'t'+u.id:'u'+Math.random().toString(36).slice(2,10);
+if(!S.name)S.name=clean(u&&u.first_name?u.first_name:'Командир'+Math.floor(100+Math.random()*900))||'Командир';
+function save(){try{localStorage.setItem('hoi4save2',JSON.stringify(S))}catch(e){}}
+
+function mult(){return Math.max.apply(null,S.lc.map(function(id){return LC.filter(function(l){return l.id===id})[0].m}))}
+function clickP(){return Math.floor((1+UP.reduce(function(a,x){return a+x.click*(S.up[x.id]||0)},0))*mult())}
+function inc(){return (UP.reduce(function(a,x){return a+x.inc*(S.up[x.id]||0)},0)+CH.reduce(function(a,c){return a+(S.ch.indexOf(c.id)>=0?c.inc:0)},0))*mult()}
+function upCost(x){return Math.floor(x.c*Math.pow(1.15,S.up[x.id]||0))}
+function earn(n){S.coins+=n;S.total+=n}
+function fmt(n){if(n>=1e9)return (n/1e9).toFixed(2)+' млрд';if(n>=1e6)return (n/1e6).toFixed(2)+' млн';if(n>=1e3)return (n/1e3).toFixed(2)+' тыс';return String(Math.floor(n))}
+function rank(){var r=RANKS[0][1];RANKS.forEach(function(x){if(S.total>=x[0])r=x[1]});return r}
+
+var tab='tap';
+function head(){
+ $('sc').textContent=Math.floor(S.coins).toLocaleString('ru-RU');
+ $('g').textContent='+'+fmt(inc())+'/сек';
+ $('o').textContent='Тап: ×'+fmt(clickP());
+ $('tp').textContent='Тапов: '+S.taps+'  •  Заработано всего: '+fmt(S.total);
+ $('nm').textContent='✏️ '+S.name;
+ $('rk').textContent='⭐ '+rank();
+}
+function item(name,desc,price,attrs,cls){
+ return '<div class="item '+(cls||'')+'" '+attrs+'><div><b>'+name+'</b><div class="d">'+desc+'</div></div><div class="price">'+price+'</div></div>';
+}
+function render(){
+ var m=$('main');
+ if(tab==='tap'){
+  m.innerHTML='<div class="stage"><button id="clk">🪖</button></div>';
+  $('clk').addEventListener('click',function(){
+   var v=clickP();earn(v);S.taps++;head();
+   var p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
+   p.style.left=(35+Math.random()*30)+'%';p.style.top='25%';
+   m.firstChild.appendChild(p);setTimeout(function(){p.remove()},800);
+   try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light')}catch(e){}
+  });
+ }else if(tab==='up'){
+  m.innerHTML='<h3>Бусты</h3>'+UP.map(function(x){
+   var d=(x.click?'+'+x.click+' к тапу ':'')+(x.inc?'+'+x.inc+'/сек ':'')+'• ур. '+(S.up[x.id]||0);
+   return item(x.n,d,fmt(upCost(x))+'💰','data-k="up" data-id="'+x.id+'" data-cost="'+upCost(x)+'"');
+  }).join('');
+ }else if(tab==='ch'){
+  m.innerHTML='<h3>Командиры</h3>'+CH.map(function(c){
+   var own=S.ch.indexOf(c.id)>=0;
+   return item(c.n,'+'+c.inc+'/сек',own?'✅':fmt(c.c)+'💰','data-k="ch" data-id="'+c.id+'" data-cost="'+(own?0:c.c)+'"',own?'done':'');
+  }).join('');
+ }else if(tab==='lc'){
+  m.innerHTML='<h3>Захватывай территории — тап и доход растут</h3>'+LC.map(function(l,i){
+   var own=S.lc.indexOf(l.id)>=0,lk=!own&&S.lc.indexOf(LC[i-1].id)<0;
+   return item(l.n,'тап и доход ×'+l.m,own?'✅':lk?'🔒':fmt(l.c)+'💰','data-k="lc" data-id="'+l.id+'" data-cost="'+(own?0:l.c)+'" data-locked="'+lk+'"',own?'done':lk?'off':'');
+  }).join('');
+ }else{top();}
+ head();afford();
+}
+function afford(){
+ document.querySelectorAll('.item[data-cost]').forEach(function(el){
+  if(el.classList.contains('done')||el.dataset.locked==='true')return;
+  el.classList.toggle('off',S.coins<Number(el.dataset.cost));
+ });
+}
+
+// ---- Таблица лидеров ----
+function api(p){return DB_URL.replace(/\/$/,'')+p}
+function push(){
+ if(!DB_URL)return Promise.resolve();
+ return fetch(api('/players/'+S.id+'.json'),{method:'PUT',body:JSON.stringify({n:S.name,s:Math.floor(S.total),t:Date.now()})}).catch(function(){});
+}
+function board(){
+ return fetch(api('/players.json')).then(function(r){return r.json()}).then(function(d){
+  d=d||{};
+  return Object.keys(d).map(function(k){return {id:k,n:d[k].n||'?',s:d[k].s||0}}).sort(function(a,b){return b.s-a.s}).slice(0,50);
+ });
+}
+function top(){
+ $('main').innerHTML='<h3>🏆 Лига — за всё время</h3><div id="lb">Загрузка…</div>';
+ var me={id:S.id,n:S.name,s:Math.floor(S.total)};
+ var note=DB_URL?'':'<div class="note">⚠️ Общий рейтинг ещё не подключён к серверу — пока виден только ты.</div>';
+ var job=DB_URL?push().then(board):Promise.resolve([me]);
+ job.catch(function(){note='<div class="note">Не удалось загрузить рейтинг.</div>';return [me]}).then(function(rows){
+  if(tab!=='top')return;
+  $('lb').innerHTML=note+rows.map(function(r,i){
+   return '<div class="item'+(r.id===S.id?' me':'')+'"><b>'+(i<3?['🥇','🥈','🥉'][i]:(i+1)+'.')+' '+esc(r.n)+'</b><div class="price">'+fmt(r.s)+'</div></div>';
+  }).join('');
+ });
+}
+
+// ---- События ----
+$('main').addEventListener('click',function(e){
+ var el=e.target.closest('.item[data-k]');if(!el)return;
+ var k=el.dataset.k,id=el.dataset.id,cost=Number(el.dataset.cost);
+ if(el.classList.contains('done')||el.dataset.locked==='true'||S.coins<cost)return;
+ S.coins-=cost;
+ if(k==='up')S.up[id]=(S.up[id]||0)+1;
+ if(k==='ch')S.ch.push(id);
+ if(k==='lc')S.lc.push(id);
+ save();render();
+});
+$('nav').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ tab=b.dataset.t;
+ document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('on',x===b)});
+ render();
+});
+$('nm').addEventListener('click',function(){$('ni').value=S.name;$('md').style.display='flex';});
+$('no').addEventListener('click',function(){$('md').style.display='none'});
+$('ok').addEventListener('click',function(){
+ var n=clean($('ni').value);if(n)S.name=n;
+ $('md').style.display='none';save();head();push();if(tab==='top')top();
+});
+
+var lastPush=0;
+setInterval(function(){
+ var now=Date.now();earn((now-S.t)/1000*inc());S.t=now;
+ head();afford();
+ if(now-lastPush>30000){lastPush=now;push()}
+},500);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',function(){save();if(document.hidden)push()});
+
+render();
+})();
+</script>
+</body>
+  </html>
