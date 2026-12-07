@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -20,9 +19,14 @@ body{display:flex;flex-direction:column;background:radial-gradient(circle at 50%
 .rates .g{color:var(--grn);margin-right:14px}.rates .o{color:var(--org)}
 #tp{text-align:center;opacity:.6;font-size:12px;margin-top:4px}
 main{flex:1;overflow-y:auto;padding:10px 12px}
-.stage{height:100%;display:flex;align-items:center;justify-content:center;position:relative}
-#clk{width:min(66vw,42vh,280px);aspect-ratio:1;border-radius:50%;border:5px solid #111;font-size:min(28vw,120px);background:radial-gradient(circle at 35% 30%,#8fa35a,#4f6130 60%,#33401f);box-shadow:0 0 50px rgba(255,210,63,.35);color:#fff;transition:transform .06s}
+.stage{height:100%;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;position:relative}
+#clk{width:min(60vw,34vh,250px);aspect-ratio:1;border-radius:50%;border:5px solid #111;font-size:min(26vw,110px);background:radial-gradient(circle at 35% 30%,#8fa35a,#4f6130 60%,#33401f);box-shadow:0 0 50px rgba(255,210,63,.35);color:#fff;transition:transform .06s}
 #clk:active{transform:scale(.94)}
+#clk.empty{filter:grayscale(.8);opacity:.6}
+.en{width:min(80vw,320px);text-align:center}
+.enb{height:12px;border-radius:8px;background:#0a0f09;border:1px solid var(--line);overflow:hidden}
+.enb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff9f1c,#ffd23f)}
+#ent{font-size:13px;font-weight:700;color:var(--gold);margin-top:6px}
 .pop{position:absolute;font-weight:800;font-size:24px;color:var(--gold);pointer-events:none;animation:up .8s forwards}
 @keyframes up{to{transform:translateY(-110px);opacity:0}}
 h3{margin:2px 0 10px;font-size:15px}
@@ -91,7 +95,9 @@ var UP=[
  {id:'recruit',n:'🪖 Призыв',c:100,click:3,inc:0},
  {id:'factory',n:'🏭 Военный завод',c:60,click:0,inc:1},
  {id:'dock',n:'⚓ Верфь',c:400,click:0,inc:6},
- {id:'air',n:'✈️ Аэродром',c:2000,click:0,inc:30}];
+ {id:'air',n:'✈️ Аэродром',c:2000,click:0,inc:30},
+ {id:'emax',n:'🔋 Запас энергии',c:100,g:1.3,click:0,inc:0,note:function(){return 'Запас: '+emax()+' (+50 за ур.) '}},
+ {id:'ereg',n:'⚡ Восстановление',c:150,g:1.35,click:0,inc:0,note:function(){return 'Сейчас: +'+rnd(regen())+'/сек (+0.5 за ур.) '}}];
 var CH=[
  {id:'guderian',n:'🛡 Гудериан',c:1500,inc:15},
  {id:'rommel',n:'🏜 Роммель',c:6000,inc:60},
@@ -111,9 +117,10 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var clean=function(s){return String(s).replace(/[<>]/g,'').trim().slice(0,16)};
 
-var S={coins:0,total:0,taps:0,up:{},ch:[],lc:['home'],t:Date.now(),name:'',id:'',dl:null,refBy:'',refSent:false,invN:0,invPaid:0};
+var S={coins:0,total:0,taps:0,en:100,up:{},ch:[],lc:['home'],t:Date.now(),name:'',id:'',dl:null,refBy:'',refSent:false,invN:0,invPaid:0};
 try{var raw=localStorage.getItem('hoi4save2')||localStorage.getItem('hoi4save');if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
 if(!S.total||S.total<S.coins)S.total=S.coins;
+if(!(S.en>=0))S.en=100;
 var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 if(!S.id)S.id=u?'t'+u.id:'u'+Math.random().toString(36).slice(2,10);
 if(!S.name)S.name=clean(u&&u.first_name?u.first_name:'Командир'+Math.floor(100+Math.random()*900))||'Командир';
@@ -122,14 +129,17 @@ var sp=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param;
 if(sp&&/^ref_t\d+$/.test(sp)&&!S.refBy&&!S.taps&&S.id.charAt(0)==='t'&&sp.slice(4)!==S.id){S.refBy=sp.slice(4);earn(WELCOME);}
 function save(){try{localStorage.setItem('hoi4save2',JSON.stringify(S))}catch(e){}}
 
+function emax(){return 100+50*(S.up.emax||0)}
+function regen(){return 2+0.5*(S.up.ereg||0)}
+function rnd(n){return Math.round(n*10)/10}
 function mult(){return Math.max.apply(null,S.lc.map(function(id){return LC.filter(function(l){return l.id===id})[0].m}))}
 function clickP(){return Math.floor((1+UP.reduce(function(a,x){return a+x.click*(S.up[x.id]||0)},0))*mult())}
 function inc(){return (UP.reduce(function(a,x){return a+x.inc*(S.up[x.id]||0)},0)+CH.reduce(function(a,c){return a+(S.ch.indexOf(c.id)>=0?c.inc:0)},0))*mult()}
-function upCost(x){return Math.floor(x.c*Math.pow(1.15,S.up[x.id]||0))}
+function upCost(x){return Math.floor(x.c*Math.pow(x.g||1.15,S.up[x.id]||0))}
 function earn(n){S.coins+=n;S.total+=n}
 function fmt(n){if(n>=1e9)return (n/1e9).toFixed(2)+' млрд';if(n>=1e6)return (n/1e6).toFixed(2)+' млн';if(n>=1e3)return (n/1e3).toFixed(2)+' тыс';return String(Math.floor(n))}
 function rank(){var r=RANKS[0][1];RANKS.forEach(function(x){if(S.total>=x[0])r=x[1]});return r}
-function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2000)}
+function toast(t){var o=document.querySelector('.toast');if(o)o.remove();var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2000)}
 
 // ---- Ежедневная награда ----
 function dkey(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -173,7 +183,7 @@ function syncInv(){
  }).catch(function(){});
 }
 
-var tab='tap';
+var tab='tap',lastTap=0;
 function head(){
  $('sc').textContent=Math.floor(S.coins).toLocaleString('ru-RU');
  $('g').textContent='+'+fmt(inc())+'/сек';
@@ -182,6 +192,9 @@ function head(){
  $('nm').textContent='✏️ '+S.name;
  $('rk').textContent='⭐ '+rank();
  $('nb').classList.toggle('dot',dailyState().can);
+ var f=$('enf'),t=$('ent'),c=$('clk');
+ if(f){f.style.width=Math.min(100,S.en/emax()*100)+'%';t.textContent='⚡ '+Math.floor(S.en)+' / '+emax()+'  (+'+rnd(regen())+'/сек)';}
+ if(c)c.classList.toggle('empty',S.en<1);
 }
 function item(name,desc,price,attrs,cls){
  return '<div class="item '+(cls||'')+'" '+attrs+'><div><b>'+name+'</b><div class="d">'+desc+'</div></div><div class="price">'+price+'</div></div>';
@@ -205,9 +218,11 @@ function bonus(){
 function render(){
  var m=$('main');
  if(tab==='tap'){
-  m.innerHTML='<div class="stage"><button id="clk">🪖</button></div>';
+  m.innerHTML='<div class="stage"><button id="clk">🪖</button><div class="en"><div class="enb"><i id="enf"></i></div><div id="ent"></div></div></div>';
   $('clk').addEventListener('click',function(){
-   var v=clickP();earn(v);S.taps++;head();
+   var nw=Date.now();if(nw-lastTap<70)return;lastTap=nw;
+   if(S.en<1){toast('⚡ Нет энергии! Подожди или прокачай в «Бустах»');return}
+   S.en-=1;var v=clickP();earn(v);S.taps++;head();
    var p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
    p.style.left=(35+Math.random()*30)+'%';p.style.top='25%';
    m.firstChild.appendChild(p);setTimeout(function(){p.remove()},800);
@@ -215,7 +230,7 @@ function render(){
   });
  }else if(tab==='up'){
   m.innerHTML='<h3>Бусты</h3>'+UP.map(function(x){
-   var d=(x.click?'+'+x.click+' к тапу ':'')+(x.inc?'+'+x.inc+'/сек ':'')+'• ур. '+(S.up[x.id]||0);
+   var d=(x.click?'+'+x.click+' к тапу ':'')+(x.inc?'+'+x.inc+'/сек ':'')+(x.note?x.note():'')+'• ур. '+(S.up[x.id]||0);
    return item(x.n,d,fmt(upCost(x))+'💰','data-k="up" data-id="'+x.id+'" data-cost="'+upCost(x)+'"');
   }).join('');
  }else if(tab==='ch'){
@@ -292,7 +307,7 @@ $('ok').addEventListener('click',function(){
 
 var lastPush=0;
 setInterval(function(){
- var now=Date.now();earn((now-S.t)/1000*inc());S.t=now;
+ var now=Date.now(),dt=(now-S.t)/1000;earn(dt*inc());S.en=Math.min(emax(),S.en+dt*regen());S.t=now;
  head();afford();
  if(now-lastPush>30000){lastPush=now;push();regRef();syncInv()}
 },500);
