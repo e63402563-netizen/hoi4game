@@ -321,4 +321,79 @@ function push(){
 function board(){
  return fetch(api(P_PLAYERS+'.json')).then(function(r){return r.json()}).then(function(d){
   d=d||{};
-  return Obj
+  return Object.keys(d).map(function(k){return {id:k,n:d[k].n||'?',s:d[k].s||0}}).sort(function(a,b){return b.s-a.s}).slice(0,50);
+ });
+}
+function top(){
+ $('main').innerHTML='<h3>🏆 Лига — зимний сезон</h3><div id="lb">Загрузка…</div>';
+ var me={id:S.id,n:S.name,s:Math.floor(S.total)};
+ var note=DB_URL?'':'<div class="note">⚠️ Общий рейтинг ещё не подключён к серверу — пока виден только ты.</div>';
+ var job=DB_URL?push().then(board):Promise.resolve([me]);
+ job.catch(function(){note='<div class="note">Не удалось загрузить рейтинг.</div>';return [me]}).then(function(rows){
+  if(tab!=='top')return;
+  $('lb').innerHTML=note+rows.map(function(r,i){
+   return '<div class="item'+(r.id===S.id?' me':'')+'"><b>'+(i<3?['🥇','🥈','🥉'][i]:(i+1)+'.')+' '+esc(r.n)+'</b><div class="price">'+fmt(r.s)+'</div></div>';
+  }).join('');
+ });
+}
+
+// ---- События ----
+$('main').addEventListener('click',function(e){
+ var ab=e.target.closest('[data-a]');
+ if(ab){act(ab.dataset.a);return}
+ var el=e.target.closest('.item[data-k]');if(!el)return;
+ var k=el.dataset.k,id=el.dataset.id,cost=Number(el.dataset.cost);
+ if(el.classList.contains('done')||el.classList.contains('me')||el.dataset.locked==='true'||S.coins<cost)return;
+ S.coins-=cost;
+ if(k==='up')S.up[id]=(S.up[id]||0)+1;
+ if(k==='ch')S.ch.push(id);
+ if(k==='rl')S.rl.push(id);
+ if(k==='lc'){S.lc.push(id);toast('🗺 Захвачено! Множитель ×'+mult())}
+ save();render();
+});
+$('nav').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ tab=b.dataset.t;
+ document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('on',x===b)});
+ render();
+});
+$('nm').addEventListener('click',function(){$('ni').value=S.name;$('md').style.display='flex';});
+$('no').addEventListener('click',function(){$('md').style.display='none'});
+$('ok').addEventListener('click',function(){
+ var n=clean($('ni').value);if(n)S.name=n;
+ $('md').style.display='none';save();head();push();if(tab==='top')top();
+});
+
+var lastPush=0;
+setInterval(function(){
+ var now=Date.now(),dt=(now-S.t)/1000;earn(dt*inc());S.en=Math.min(emax(),S.en+dt*regen());S.t=now;
+ head();afford();
+ if(now-lastPush>30000){lastPush=now;push();regRef();syncInv()}
+},500);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',function(){save();if(document.hidden)push()});
+
+// ---- Снегопад ----
+(function(){
+ var cv=$('snow'),cx=cv.getContext('2d'),W=0,H=0,fl=[];
+ function size(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight}
+ size();window.addEventListener('resize',size);
+ for(var i=0;i<45;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.4+Math.random()*1,d:Math.random()*6});
+ function draw(){
+  cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.85)';
+  fl.forEach(function(f){
+   f.y+=f.v;f.d+=.02;f.x+=Math.sin(f.d)*.5;
+   if(f.y>H){f.y=-5;f.x=Math.random()*W}
+   cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();
+  });
+  requestAnimationFrame(draw);
+ }
+ draw();
+})();
+
+render();
+})();
+</script>
+</body>
+</html>
+   
