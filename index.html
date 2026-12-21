@@ -3,54 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Hearts of Iron: Кликер</title>
+<title>Hearts of Iron: Кликер ❄️</title>
 <style>
-:root{--bg:#0d130c;--card:#1a2417;--line:#3c4d2c;--gold:#ffd23f;--grn:#7bd06b;--org:#ff9f1c;--tx:#ecebd8}
+:root{--bg:#06101c;--card:#102235;--line:#2f4f6b;--gold:#ffd23f;--grn:#7bd06b;--org:#ff9f1c;--ice:#8fd8ff;--tx:#e8f4ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 input,.link{user-select:text;-webkit-user-select:text}
 html,body{margin:0;height:100%;overflow:hidden;color:var(--tx);font-family:system-ui,-apple-system,sans-serif}
-body{display:flex;flex-direction:column;background:radial-gradient(circle at 50% 35%,#223019 0,#0d130c 70%)}
+body{display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1c3a5a 0,#0a1828 55%,#050b14 100%)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#gl{height:8px;flex:none;background:repeating-linear-gradient(90deg,#ff4d4d 0 14px,#ffd23f 14px 28px,#4dd2ff 28px 42px,#7bd06b 42px 56px);animation:blink 1.4s infinite alternate}
+@keyframes blink{from{opacity:.95}to{opacity:.4}}
 #err{display:none;background:#b00020;color:#fff;font-size:12px;padding:6px 10px}
 .bar{display:flex;gap:8px;padding:10px 12px 0}
-.chip{flex:1;min-width:0;background:rgba(26,36,23,.9);border:1px solid var(--line);border-radius:22px;padding:10px 12px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.chip{flex:1;min-width:0;background:rgba(16,34,53,.92);border:1px solid var(--line);border-radius:22px;padding:10px 12px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
 .chip.rk{border-color:#8a7a2a;color:var(--gold);text-align:center}
-#sc{text-align:center;font-size:clamp(32px,12vw,54px);font-weight:800;color:var(--gold);text-shadow:0 0 18px rgba(255,210,63,.35);margin-top:10px}
+#sc{text-align:center;font-size:clamp(32px,12vw,54px);font-weight:800;color:var(--gold);text-shadow:0 0 18px rgba(255,210,63,.35);margin-top:8px}
 .rates{text-align:center;font-weight:700}
-.rates .g{color:var(--grn);margin-right:14px}.rates .o{color:var(--org)}
+.rates .g{color:var(--grn);margin-right:14px}.rates .o{color:var(--ice)}
 #tp{text-align:center;opacity:.6;font-size:12px;margin-top:4px}
 main{flex:1;overflow-y:auto;padding:10px 12px}
-.stage{height:100%;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;position:relative}
-#clk{width:min(60vw,34vh,250px);aspect-ratio:1;border-radius:50%;border:5px solid #111;font-size:min(26vw,110px);background:radial-gradient(circle at 35% 30%,#8fa35a,#4f6130 60%,#33401f);box-shadow:0 0 50px rgba(255,210,63,.35);color:#fff;transition:transform .06s}
+.stage{min-height:100%;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;position:relative}
+#clk{position:relative;width:min(52vw,28vh,230px);aspect-ratio:1;border-radius:50%;border:5px solid #dff3ff;font-size:min(22vw,92px);background:radial-gradient(circle at 35% 30%,#d6efff,#6fa3c9 55%,#2c5576);box-shadow:0 0 50px rgba(143,216,255,.55),inset 0 -10px 25px rgba(0,30,60,.4);color:#fff;transition:transform .06s}
+#clk::after{content:'🎅';position:absolute;top:-16px;right:-8px;font-size:min(14vw,56px);transform:rotate(18deg)}
 #clk:active{transform:scale(.94)}
 #clk.empty{filter:grayscale(.8);opacity:.6}
 .en{width:min(80vw,320px);text-align:center}
-.enb{height:12px;border-radius:8px;background:#0a0f09;border:1px solid var(--line);overflow:hidden}
-.enb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff9f1c,#ffd23f)}
-#ent{font-size:13px;font-weight:700;color:var(--gold);margin-top:6px}
+.enb{height:12px;border-radius:8px;background:#050b14;border:1px solid var(--line);overflow:hidden}
+.enb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4dc3ff,#bfeaff)}
+#ent{font-size:13px;font-weight:700;color:var(--ice);margin-top:6px}
 .pop{position:absolute;font-weight:800;font-size:24px;color:var(--gold);pointer-events:none;animation:up .8s forwards}
 @keyframes up{to{transform:translateY(-110px);opacity:0}}
-h3{margin:2px 0 10px;font-size:15px}
+.map{width:100%}
+.mt{font-size:13px;font-weight:700;margin:0 2px 6px;color:var(--ice)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.item.loc{flex:0 0 auto;width:112px;flex-direction:column;justify-content:center;text-align:center;margin:0;padding:10px 6px}
+.item.loc .price{margin:6px 0 0;font-size:13px}
+.item.loc b{font-size:13px}
+h3{margin:12px 0 10px;font-size:15px;color:var(--ice)}
+h3:first-child{margin-top:2px}
 .d{font-size:12px;opacity:.75;margin-top:2px}
 .item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
-.item.off{opacity:.45}.item.done,.item.me{border-color:var(--gold)}
+.item.off{opacity:.45}.item.done{border-color:var(--ice)}.item.me{border-color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.3)}
 .price{white-space:nowrap;font-weight:700;color:var(--gold);margin-left:10px}
-.note{font-size:12px;opacity:.8;background:#2b2a12;border-radius:10px;padding:8px;margin-bottom:10px}
+.note{font-size:12px;opacity:.85;background:#1f3550;border-radius:10px;padding:8px;margin-bottom:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .days{display:flex;gap:4px;margin:12px 0}
-.day{flex:1;text-align:center;font-size:10px;padding:6px 0;border:1px solid var(--line);border-radius:8px;background:#121a10}
+.day{flex:1;text-align:center;font-size:10px;padding:6px 0;border:1px solid var(--line);border-radius:8px;background:#0b1828}
 .day.cur{border-color:var(--gold);color:var(--gold)}.day.ok{opacity:.5}
 .btn{width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;background:var(--gold);color:#111;margin-top:6px}
-.btn.sec{background:#2a3a20;color:var(--tx)}.btn:disabled{opacity:.5}
-.link{font-size:12px;word-break:break-all;background:#0d130c;border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0}
+.btn.sec{background:#1f3a55;color:var(--tx)}.btn:disabled{opacity:.5}
+.link{font-size:12px;word-break:break-all;background:#06101c;border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;z-index:9}
-nav{display:flex;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:#0a0f09;border-top:1px solid var(--line)}
+nav{display:flex;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:#050b14;border-top:1px solid var(--line)}
 nav button{flex:1;min-width:0;border:0;border-radius:12px;background:var(--card);color:var(--tx);padding:7px 0;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button span{font-size:19px;position:relative}
-nav button.on{background:var(--gold);color:#111;font-weight:700}
+nav button.on{background:var(--ice);color:#06101c;font-weight:700}
 nav button.dot span::after{content:'';position:absolute;top:-2px;right:-7px;width:9px;height:9px;border-radius:50%;background:#ff3b30}
 #md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;z-index:9}
 #md div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(86vw,340px)}
-#md input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d130c;color:var(--tx);font-size:16px;margin:10px 0}
+#md input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#06101c;color:var(--tx);font-size:16px;margin:10px 0}
 #md button{border:0;border-radius:10px;padding:10px 16px;font-weight:700;margin-right:8px}
 </style>
 <script>
@@ -59,6 +71,8 @@ window.onerror=function(m,s,l){var e=document.getElementById('err');if(e){e.styl
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
+<canvas id="snow"></canvas>
+<div id="gl"></div>
 <div id="err"></div>
 <div class="bar"><button class="chip" id="nm"></button><div class="chip rk" id="rk"></div></div>
 <div id="sc">0</div>
@@ -69,7 +83,6 @@ window.onerror=function(m,s,l){var e=document.getElementById('err');if(e){e.styl
   <button data-t="tap" class="on"><span>🪖</span>Тап</button>
   <button data-t="up"><span>🏭</span>Бусты</button>
   <button data-t="ch"><span>🎖</span>Армия</button>
-  <button data-t="lc"><span>🗺</span>Карта</button>
   <button data-t="bn" id="nb"><span>🎁</span>Бонусы</button>
   <button data-t="top"><span>🏆</span>Лига</button>
 </nav>
@@ -87,57 +100,92 @@ try{if(tg){tg.ready();tg.expand();}}catch(e){}
 
 var DB_URL="https://hoi4league-default-rtdb.firebaseio.com";
 var BOT="Hearts_of_iron4_bot";
-var DAILY=[500,1000,2000,4000,8000,16000,50000]; // награда по дням серии (умножается на множитель карты)
-var INV_BONUS=10000, WELCOME=5000;               // бонус пригласившему / новичку
+// Новый сезон: новые пути в базе и новый ключ сохранения = полный сброс
+var SAVE_KEY="hoi4save3";
+var P_PLAYERS="/players_v2", P_INVITES="/invites_v2";
+var DAILY=[300,600,1200,2400,5000,10000,25000]; // награда по дням серии (× множитель карты)
+var INV_BONUS=5000, WELCOME=2000;
 
+// Бусты: рост цены стал гораздо круче (g), доход ниже
 var UP=[
- {id:'prop',n:'📢 Пропаганда',c:15,click:1,inc:0},
- {id:'recruit',n:'🪖 Призыв',c:100,click:3,inc:0},
- {id:'factory',n:'🏭 Военный завод',c:60,click:0,inc:1},
- {id:'dock',n:'⚓ Верфь',c:400,click:0,inc:6},
- {id:'air',n:'✈️ Аэродром',c:2000,click:0,inc:30},
- {id:'emax',n:'🔋 Запас энергии',c:100,g:1.3,click:0,inc:0,note:function(){return 'Запас: '+emax()+' (+50 за ур.) '}},
- {id:'ereg',n:'⚡ Восстановление',c:150,g:1.35,click:0,inc:0,note:function(){return 'Сейчас: +'+rnd(regen())+'/сек (+0.5 за ур.) '}}];
+ {id:'prop',n:'📢 Пропаганда',c:50,g:1.4,click:1,inc:0},
+ {id:'recruit',n:'🪖 Призыв',c:600,g:1.45,click:4,inc:0},
+ {id:'factory',n:'🏭 Военный завод',c:300,g:1.4,click:0,inc:1},
+ {id:'dock',n:'⚓ Верфь',c:3000,g:1.45,click:0,inc:6},
+ {id:'air',n:'✈️ Аэродром',c:25000,g:1.5,click:0,inc:30},
+ {id:'emax',n:'🔋 Запас энергии',c:500,g:1.6,click:0,inc:0,note:function(){return 'Запас: '+emax()+' (+25 за ур.) '}},
+ {id:'ereg',n:'⚡ Восстановление',c:800,g:1.65,click:0,inc:0,note:function(){return 'Сейчас: +'+rnd(regen())+'/сек (+0.2 за ур.) '}}];
+
+// Генералы (доход в секунду)
 var CH=[
- {id:'guderian',n:'🛡 Гудериан',c:1500,inc:15},
- {id:'rommel',n:'🏜 Роммель',c:6000,inc:60},
- {id:'zhukov',n:'❄️ Жуков',c:20000,inc:200},
- {id:'patton',n:'⭐ Паттон',c:60000,inc:600},
- {id:'monty',n:'🎖 Монтгомери',c:200000,inc:2000}];
+ {id:'guderian',n:'🛡 Гудериан',c:15000,inc:8},
+ {id:'manstein',n:'🧠 Манштейн',c:50000,inc:25},
+ {id:'rommel',n:'🏜 Роммель',c:150000,inc:70},
+ {id:'zhukov',n:'❄️ Жуков',c:500000,inc:220},
+ {id:'rokos',n:'🎖 Рокоссовский',c:1500000,inc:650},
+ {id:'patton',n:'⭐ Паттон',c:4000000,inc:1700},
+ {id:'monty',n:'🎩 Монтгомери',c:10000000,inc:4000},
+ {id:'ike',n:'🦅 Эйзенхауэр',c:30000000,inc:11000},
+ {id:'macarthur',n:'🕶 Макартур',c:100000000,inc:35000}];
+
+// Правители ВВ2 (процентный бонус ко всему доходу и тапу)
+var RL=[
+ {id:'musso',n:'🇮🇹 Муссолини',c:1000000,pct:5},
+ {id:'degaulle',n:'🇫🇷 де Голль',c:5000000,pct:10},
+ {id:'hirohito',n:'🇯🇵 Хирохито',c:25000000,pct:15},
+ {id:'churchill',n:'🇬🇧 Черчилль',c:100000000,pct:25},
+ {id:'roosevelt',n:'🇺🇸 Рузвельт',c:400000000,pct:35},
+ {id:'hitler',n:'🇩🇪 Гитлер',c:1500000000,pct:50},
+ {id:'stalin',n:'🇷🇺 Сталин',c:5000000000,pct:75}];
+
+// Локации (открываются по порядку)
 var LC=[
- {id:'home',n:'🏠 Родная страна',c:0,m:1},
- {id:'poland',n:'🇵🇱 Польша',c:5000,m:1.5},
- {id:'france',n:'🇫🇷 Франция',c:25000,m:2},
- {id:'africa',n:'🏜 Северная Африка',c:100000,m:3},
- {id:'east',n:'❄️ Восточный фронт',c:400000,m:5},
- {id:'world',n:'🌍 Весь мир',c:2000000,m:10}];
-var RANKS=[[0,'Рядовой'],[1e3,'Сержант'],[2e4,'Лейтенант'],[2e5,'Капитан'],[2e6,'Майор'],[2e7,'Полковник'],[2e8,'Генерал'],[2e9,'Маршал']];
+ {id:'home',n:'🏠 Родина',c:0,m:1},
+ {id:'poland',n:'🇵🇱 Польша',c:25000,m:1.3},
+ {id:'scandi',n:'🇳🇴 Скандинавия',c:100000,m:1.6},
+ {id:'france',n:'🇫🇷 Франция',c:400000,m:2},
+ {id:'balkans',n:'⛰ Балканы',c:1500000,m:2.5},
+ {id:'africa',n:'🏜 Сев. Африка',c:5000000,m:3.2},
+ {id:'mideast',n:'🛢 Ближний Восток',c:20000000,m:4},
+ {id:'east',n:'❄️ Восточный фронт',c:80000000,m:5},
+ {id:'pacific',n:'🌴 Тихий океан',c:300000000,m:6.5},
+ {id:'asia',n:'🏯 Азия',c:1000000000,m:8},
+ {id:'america',n:'🗽 Америка',c:4000000000,m:10},
+ {id:'world',n:'🌍 Весь мир',c:15000000000,m:14}];
+
+var RANKS=[[0,'Рядовой'],[2e3,'Сержант'],[5e4,'Лейтенант'],[1e6,'Капитан'],[2e7,'Майор'],[3e8,'Полковник'],[5e9,'Генерал'],[1e11,'Маршал']];
 
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var clean=function(s){return String(s).replace(/[<>]/g,'').trim().slice(0,16)};
 
-var S={coins:0,total:0,taps:0,en:100,up:{},ch:[],lc:['home'],t:Date.now(),name:'',id:'',dl:null,refBy:'',refSent:false,invN:0,invPaid:0};
-try{var raw=localStorage.getItem('hoi4save2')||localStorage.getItem('hoi4save');if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
+var S={coins:0,total:0,taps:0,en:100,up:{},ch:[],rl:[],lc:['home'],t:Date.now(),name:'',id:'',dl:null,refBy:'',refSent:false,invN:0,invPaid:0};
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
+// Из старого сохранения берём только ник и id (прогресс сброшен)
+try{
+ var old=localStorage.getItem('hoi4save2');
+ if(old&&!raw){var o=JSON.parse(old);if(o.name)S.name=o.name;if(o.id)S.id=o.id;}
+}catch(e){}
 if(!S.total||S.total<S.coins)S.total=S.coins;
 if(!(S.en>=0))S.en=100;
 var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 if(!S.id)S.id=u?'t'+u.id:'u'+Math.random().toString(36).slice(2,10);
 if(!S.name)S.name=clean(u&&u.first_name?u.first_name:'Командир'+Math.floor(100+Math.random()*900))||'Командир';
-// Новичок пришёл по ссылке друга
 var sp=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param;
 if(sp&&/^ref_t\d+$/.test(sp)&&!S.refBy&&!S.taps&&S.id.charAt(0)==='t'&&sp.slice(4)!==S.id){S.refBy=sp.slice(4);earn(WELCOME);}
-function save(){try{localStorage.setItem('hoi4save2',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 
-function emax(){return 100+50*(S.up.emax||0)}
-function regen(){return 2+0.5*(S.up.ereg||0)}
+function emax(){return 100+25*(S.up.emax||0)}
+function regen(){return 1+0.2*(S.up.ereg||0)}
 function rnd(n){return Math.round(n*10)/10}
-function mult(){return Math.max.apply(null,S.lc.map(function(id){return LC.filter(function(l){return l.id===id})[0].m}))}
-function clickP(){return Math.floor((1+UP.reduce(function(a,x){return a+x.click*(S.up[x.id]||0)},0))*mult())}
-function inc(){return (UP.reduce(function(a,x){return a+x.inc*(S.up[x.id]||0)},0)+CH.reduce(function(a,c){return a+(S.ch.indexOf(c.id)>=0?c.inc:0)},0))*mult()}
-function upCost(x){return Math.floor(x.c*Math.pow(x.g||1.15,S.up[x.id]||0))}
+function byId(a,id){return a.filter(function(x){return x.id===id})[0]}
+function mult(){return Math.max.apply(null,S.lc.map(function(id){return byId(LC,id).m}))}
+function pctB(){return 1+S.rl.reduce(function(a,id){var r=byId(RL,id);return a+(r?r.pct:0)},0)/100}
+function clickP(){return Math.floor((1+UP.reduce(function(a,x){return a+x.click*(S.up[x.id]||0)},0))*mult()*pctB())}
+function inc(){return (UP.reduce(function(a,x){return a+x.inc*(S.up[x.id]||0)},0)+CH.reduce(function(a,c){return a+(S.ch.indexOf(c.id)>=0?c.inc:0)},0))*mult()*pctB()}
+function upCost(x){return Math.floor(x.c*Math.pow(x.g||1.4,S.up[x.id]||0))}
 function earn(n){S.coins+=n;S.total+=n}
-function fmt(n){if(n>=1e9)return (n/1e9).toFixed(2)+' млрд';if(n>=1e6)return (n/1e6).toFixed(2)+' млн';if(n>=1e3)return (n/1e3).toFixed(2)+' тыс';return String(Math.floor(n))}
+function fmt(n){if(n>=1e12)return (n/1e12).toFixed(2)+' трлн';if(n>=1e9)return (n/1e9).toFixed(2)+' млрд';if(n>=1e6)return (n/1e6).toFixed(2)+' млн';if(n>=1e3)return (n/1e3).toFixed(2)+' тыс';return String(Math.floor(n))}
 function rank(){var r=RANKS[0][1];RANKS.forEach(function(x){if(S.total>=x[0])r=x[1]});return r}
 function toast(t){var o=document.querySelector('.toast');if(o)o.remove();var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2000)}
 
@@ -171,19 +219,19 @@ function act(a){
 }
 function regRef(){
  if(!DB_URL||!S.refBy||S.refSent)return;
- fetch(api('/invites/'+S.refBy+'/'+S.id+'.json'),{method:'PUT',body:String(Date.now())})
+ fetch(api(P_INVITES+'/'+S.refBy+'/'+S.id+'.json'),{method:'PUT',body:String(Date.now())})
   .then(function(r){if(r.ok){S.refSent=true;save()}}).catch(function(){});
 }
 function syncInv(){
  if(!DB_URL||S.id.charAt(0)!=='t')return;
- fetch(api('/invites/'+S.id+'.json')).then(function(r){return r.json()}).then(function(d){
+ fetch(api(P_INVITES+'/'+S.id+'.json')).then(function(r){return r.json()}).then(function(d){
   var n=d&&typeof d==='object'?Object.keys(d).filter(function(k){return /^t\d+$/.test(k)}).length:0;
   if(n>(S.invPaid||0)){var add=(n-(S.invPaid||0))*INV_BONUS;earn(add);S.invPaid=n;toast('Друзья пришли! +'+fmt(add))}
   S.invN=n;save();head();if(tab==='bn')bonus();
  }).catch(function(){});
 }
 
-var tab='tap',lastTap=0;
+var tab='tap',lastTap=0,stripX=null;
 function head(){
  $('sc').textContent=Math.floor(S.coins).toLocaleString('ru-RU');
  $('g').textContent='+'+fmt(inc())+'/сек';
@@ -198,6 +246,14 @@ function head(){
 }
 function item(name,desc,price,attrs,cls){
  return '<div class="item '+(cls||'')+'" '+attrs+'><div><b>'+name+'</b><div class="d">'+desc+'</div></div><div class="price">'+price+'</div></div>';
+}
+function locStrip(){
+ var best=0;LC.forEach(function(l,i){if(S.lc.indexOf(l.id)>=0)best=i});
+ return '<div class="map"><div class="mt">🗺 Фронты — тап и доход ×'+mult()+'</div><div class="strip" id="strip">'+LC.map(function(l,i){
+  var own=S.lc.indexOf(l.id)>=0,lk=!own&&i>0&&S.lc.indexOf(LC[i-1].id)<0;
+  var cls=own?(i===best?'me':'done'):lk?'off':'';
+  return '<div class="item loc '+cls+'" data-k="lc" data-id="'+l.id+'" data-cost="'+(own?0:l.c)+'" data-locked="'+lk+'"><b>'+l.n+'</b><div class="d">×'+l.m+'</div><div class="price">'+(own?'✅':lk?'🔒':fmt(l.c)+'💰')+'</div></div>';
+ }).join('')+'</div></div>';
 }
 function bonus(){
  var d=dailyState(),idx=(d.cur-1)%7;
@@ -217,14 +273,18 @@ function bonus(){
 }
 function render(){
  var m=$('main');
+ var oldStrip=$('strip');if(oldStrip&&tab==='tap')stripX=oldStrip.scrollLeft;
  if(tab==='tap'){
-  m.innerHTML='<div class="stage"><button id="clk">🪖</button><div class="en"><div class="enb"><i id="enf"></i></div><div id="ent"></div></div></div>';
+  m.innerHTML='<div class="stage"><button id="clk">🪖</button><div class="en"><div class="enb"><i id="enf"></i></div><div id="ent"></div></div>'+locStrip()+'</div>';
+  var st=$('strip');
+  if(stripX===null){var bi=0;LC.forEach(function(l,i){if(S.lc.indexOf(l.id)>=0)bi=i});stripX=Math.max(0,(bi-1)*120)}
+  st.scrollLeft=stripX;
   $('clk').addEventListener('click',function(){
    var nw=Date.now();if(nw-lastTap<70)return;lastTap=nw;
    if(S.en<1){toast('⚡ Нет энергии! Подожди или прокачай в «Бустах»');return}
    S.en-=1;var v=clickP();earn(v);S.taps++;head();
    var p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
-   p.style.left=(35+Math.random()*30)+'%';p.style.top='25%';
+   p.style.left=(35+Math.random()*30)+'%';p.style.top='12%';
    m.firstChild.appendChild(p);setTimeout(function(){p.remove()},800);
    try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light')}catch(e){}
   });
@@ -234,14 +294,12 @@ function render(){
    return item(x.n,d,fmt(upCost(x))+'💰','data-k="up" data-id="'+x.id+'" data-cost="'+upCost(x)+'"');
   }).join('');
  }else if(tab==='ch'){
-  m.innerHTML='<h3>Армия</h3>'+CH.map(function(c){
+  m.innerHTML='<h3>🎖 Генералы</h3>'+CH.map(function(c){
    var own=S.ch.indexOf(c.id)>=0;
-   return item(c.n,'+'+c.inc+'/сек',own?'✅':fmt(c.c)+'💰','data-k="ch" data-id="'+c.id+'" data-cost="'+(own?0:c.c)+'"',own?'done':'');
-  }).join('');
- }else if(tab==='lc'){
-  m.innerHTML='<h3>Захватывай территории — тап и доход растут</h3>'+LC.map(function(l,i){
-   var own=S.lc.indexOf(l.id)>=0,lk=!own&&S.lc.indexOf(LC[i-1].id)<0;
-   return item(l.n,'тап и доход ×'+l.m,own?'✅':lk?'🔒':fmt(l.c)+'💰','data-k="lc" data-id="'+l.id+'" data-cost="'+(own?0:l.c)+'" data-locked="'+lk+'"',own?'done':lk?'off':'');
+   return item(c.n,'+'+c.inc+'/сек (× карта и правители)',own?'✅':fmt(c.c)+'💰','data-k="ch" data-id="'+c.id+'" data-cost="'+(own?0:c.c)+'"',own?'done':'');
+  }).join('')+'<h3>👑 Правители ВВ2</h3><div class="note">Правители дают % ко всему доходу и тапу. Бонусы суммируются. Сейчас: +'+Math.round((pctB()-1)*100)+'%</div>'+RL.map(function(r){
+   var own=S.rl.indexOf(r.id)>=0;
+   return item(r.n,'+'+r.pct+'% к доходу и тапу',own?'✅':fmt(r.c)+'💰','data-k="rl" data-id="'+r.id+'" data-cost="'+(own?0:r.c)+'"',own?'done':'');
   }).join('');
  }else if(tab==='bn'){bonus();syncInv();
  }else{top();}
@@ -249,73 +307,18 @@ function render(){
 }
 function afford(){
  document.querySelectorAll('.item[data-cost]').forEach(function(el){
-  if(el.classList.contains('done')||el.dataset.locked==='true')return;
+  if(el.classList.contains('done')||el.classList.contains('me')||el.dataset.locked==='true')return;
   el.classList.toggle('off',S.coins<Number(el.dataset.cost));
  });
 }
 
-// ---- Таблица лидеров ----
+// ---- Таблица лидеров (Firebase) ----
 function api(p){return DB_URL.replace(/\/$/,'')+p}
 function push(){
  if(!DB_URL)return Promise.resolve();
- return fetch(api('/players/'+S.id+'.json'),{method:'PUT',body:JSON.stringify({n:S.name,s:Math.floor(S.total),t:Date.now()})}).catch(function(){});
+ return fetch(api(P_PLAYERS+'/'+S.id+'.json'),{method:'PUT',body:JSON.stringify({n:S.name,s:Math.floor(S.total),t:Date.now()})}).catch(function(){});
 }
 function board(){
- return fetch(api('/players.json')).then(function(r){return r.json()}).then(function(d){
+ return fetch(api(P_PLAYERS+'.json')).then(function(r){return r.json()}).then(function(d){
   d=d||{};
-  return Object.keys(d).map(function(k){return {id:k,n:d[k].n||'?',s:d[k].s||0}}).sort(function(a,b){return b.s-a.s}).slice(0,50);
- });
-}
-function top(){
- $('main').innerHTML='<h3>🏆 Лига — за всё время</h3><div id="lb">Загрузка…</div>';
- var me={id:S.id,n:S.name,s:Math.floor(S.total)};
- var note=DB_URL?'':'<div class="note">⚠️ Общий рейтинг ещё не подключён к серверу — пока виден только ты.</div>';
- var job=DB_URL?push().then(board):Promise.resolve([me]);
- job.catch(function(){note='<div class="note">Не удалось загрузить рейтинг.</div>';return [me]}).then(function(rows){
-  if(tab!=='top')return;
-  $('lb').innerHTML=note+rows.map(function(r,i){
-   return '<div class="item'+(r.id===S.id?' me':'')+'"><b>'+(i<3?['🥇','🥈','🥉'][i]:(i+1)+'.')+' '+esc(r.n)+'</b><div class="price">'+fmt(r.s)+'</div></div>';
-  }).join('');
- });
-}
-
-// ---- События ----
-$('main').addEventListener('click',function(e){
- var ab=e.target.closest('[data-a]');
- if(ab){act(ab.dataset.a);return}
- var el=e.target.closest('.item[data-k]');if(!el)return;
- var k=el.dataset.k,id=el.dataset.id,cost=Number(el.dataset.cost);
- if(el.classList.contains('done')||el.dataset.locked==='true'||S.coins<cost)return;
- S.coins-=cost;
- if(k==='up')S.up[id]=(S.up[id]||0)+1;
- if(k==='ch')S.ch.push(id);
- if(k==='lc')S.lc.push(id);
- save();render();
-});
-$('nav').addEventListener('click',function(e){
- var b=e.target.closest('button');if(!b)return;
- tab=b.dataset.t;
- document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('on',x===b)});
- render();
-});
-$('nm').addEventListener('click',function(){$('ni').value=S.name;$('md').style.display='flex';});
-$('no').addEventListener('click',function(){$('md').style.display='none'});
-$('ok').addEventListener('click',function(){
- var n=clean($('ni').value);if(n)S.name=n;
- $('md').style.display='none';save();head();push();if(tab==='top')top();
-});
-
-var lastPush=0;
-setInterval(function(){
- var now=Date.now(),dt=(now-S.t)/1000;earn(dt*inc());S.en=Math.min(emax(),S.en+dt*regen());S.t=now;
- head();afford();
- if(now-lastPush>30000){lastPush=now;push();regRef();syncInv()}
-},500);
-setInterval(save,5000);
-document.addEventListener('visibilitychange',function(){save();if(document.hidden)push()});
-
-render();
-})();
-</script>
-</body>
-</html>
+  return Obj
