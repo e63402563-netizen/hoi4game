@@ -22,29 +22,36 @@ body{display:flex;flex-direction:column;background:radial-gradient(circle at 50%
 .rates .g{color:var(--grn);margin-right:14px}.rates .o{color:var(--ice)}
 #tp{text-align:center;opacity:.6;font-size:12px;margin-top:4px}
 main{flex:1;overflow-y:auto;padding:10px 12px}
-.stage{min-height:100%;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;position:relative}
-#clk{position:relative;width:min(52vw,28vh,230px);aspect-ratio:1;border-radius:50%;border:5px solid #dff3ff;font-size:min(22vw,92px);background:radial-gradient(circle at 35% 30%,#d6efff,#6fa3c9 55%,#2c5576);box-shadow:0 0 50px rgba(143,216,255,.55),inset 0 -10px 25px rgba(0,30,60,.4);color:#fff;transition:transform .06s}
-#clk::after{content:'🎅';position:absolute;top:-16px;right:-8px;font-size:min(14vw,56px);transform:rotate(18deg)}
+.stage{min-height:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.scene{position:relative;width:100%;flex:1;min-height:300px;border-radius:18px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.st{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;z-index:2;pointer-events:none}
+.sn{background:rgba(6,16,28,.6);border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.rl{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;font-size:19px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.deco{position:absolute;left:0;right:0;bottom:34%;display:flex;justify-content:space-around;font-size:36px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.gens{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;font-size:26px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));z-index:1}
+.gh{font-size:11px;opacity:.8;text-shadow:0 1px 3px #000}
+#clk{position:relative;z-index:2;width:min(46vw,24vh,200px);aspect-ratio:1;border-radius:50%;border:5px solid #dff3ff;font-size:min(20vw,82px);background:radial-gradient(circle at 35% 30%,#d6efff,#6fa3c9 55%,#2c5576);box-shadow:0 0 40px rgba(143,216,255,.55),inset 0 -10px 25px rgba(0,30,60,.4);color:#fff;transition:transform .06s}
+#clk::after{content:'🎅';position:absolute;top:-14px;right:-8px;font-size:min(12vw,48px);transform:rotate(18deg)}
 #clk:active{transform:scale(.94)}
 #clk.empty{filter:grayscale(.8);opacity:.6}
 .en{width:min(80vw,320px);text-align:center}
 .enb{height:12px;border-radius:8px;background:#050b14;border:1px solid var(--line);overflow:hidden}
 .enb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4dc3ff,#bfeaff)}
 #ent{font-size:13px;font-weight:700;color:var(--ice);margin-top:6px}
-.pop{position:absolute;font-weight:800;font-size:24px;color:var(--gold);pointer-events:none;animation:up .8s forwards}
+.pop{position:absolute;z-index:3;font-weight:800;font-size:24px;color:var(--gold);text-shadow:0 2px 4px #000;pointer-events:none;animation:up .8s forwards}
 @keyframes up{to{transform:translateY(-110px);opacity:0}}
 .map{width:100%}
 .mt{font-size:13px;font-weight:700;margin:0 2px 6px;color:var(--ice)}
 .strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
 .strip::-webkit-scrollbar{display:none}
-.item.loc{flex:0 0 auto;width:112px;flex-direction:column;justify-content:center;text-align:center;margin:0;padding:10px 6px}
+.item.loc{flex:0 0 auto;width:112px;flex-direction:column;justify-content:center;text-align:center;margin:0;padding:10px 6px;text-shadow:0 1px 3px #000}
 .item.loc .price{margin:6px 0 0;font-size:13px}
 .item.loc b{font-size:13px}
 h3{margin:12px 0 10px;font-size:15px;color:var(--ice)}
 h3:first-child{margin-top:2px}
 .d{font-size:12px;opacity:.75;margin-top:2px}
 .item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
-.item.off{opacity:.45}.item.done{border-color:var(--ice)}.item.me{border-color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.3)}
+.item.off{opacity:.45}.item.done{border-color:var(--ice)}.item.me{border-color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.45)}
 .price{white-space:nowrap;font-weight:700;color:var(--gold);margin-left:10px}
 .note{font-size:12px;opacity:.85;background:#1f3550;border-radius:10px;padding:8px;margin-bottom:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -103,10 +110,12 @@ var BOT="Hearts_of_iron4_bot";
 // Новый сезон: новые пути в базе и новый ключ сохранения = полный сброс
 var SAVE_KEY="hoi4save3";
 var P_PLAYERS="/players_v2", P_INVITES="/invites_v2";
-var DAILY=[300,600,1200,2400,5000,10000,25000]; // награда по дням серии (× множитель карты)
+var DAILY=[300,600,1200,2400,5000,10000,25000];
 var INV_BONUS=5000, WELCOME=2000;
 
-// Бусты: рост цены стал гораздо круче (g), доход ниже
+// Фон сцены: небо сверху, земля снизу
+function sc(a,b,c,d){return 'linear-gradient(180deg,'+a+' 0%,'+b+' 66%,'+c+' 66%,'+d+' 100%)'}
+
 var UP=[
  {id:'prop',n:'📢 Пропаганда',c:50,g:1.4,click:1,inc:0},
  {id:'recruit',n:'🪖 Призыв',c:600,g:1.45,click:4,inc:0},
@@ -116,7 +125,6 @@ var UP=[
  {id:'emax',n:'🔋 Запас энергии',c:500,g:1.6,click:0,inc:0,note:function(){return 'Запас: '+emax()+' (+25 за ур.) '}},
  {id:'ereg',n:'⚡ Восстановление',c:800,g:1.65,click:0,inc:0,note:function(){return 'Сейчас: +'+rnd(regen())+'/сек (+0.2 за ур.) '}}];
 
-// Генералы (доход в секунду)
 var CH=[
  {id:'guderian',n:'🛡 Гудериан',c:15000,inc:8},
  {id:'manstein',n:'🧠 Манштейн',c:50000,inc:25},
@@ -128,7 +136,6 @@ var CH=[
  {id:'ike',n:'🦅 Эйзенхауэр',c:30000000,inc:11000},
  {id:'macarthur',n:'🕶 Макартур',c:100000000,inc:35000}];
 
-// Правители ВВ2 (процентный бонус ко всему доходу и тапу)
 var RL=[
  {id:'musso',n:'🇮🇹 Муссолини',c:1000000,pct:5},
  {id:'degaulle',n:'🇫🇷 де Голль',c:5000000,pct:10},
@@ -138,20 +145,20 @@ var RL=[
  {id:'hitler',n:'🇩🇪 Гитлер',c:1500000000,pct:50},
  {id:'stalin',n:'🇷🇺 Сталин',c:5000000000,pct:75}];
 
-// Локации (открываются по порядку)
+// Локации: bg — фон сцены, deco — силуэты на горизонте
 var LC=[
- {id:'home',n:'🏠 Родина',c:0,m:1},
- {id:'poland',n:'🇵🇱 Польша',c:25000,m:1.3},
- {id:'scandi',n:'🇳🇴 Скандинавия',c:100000,m:1.6},
- {id:'france',n:'🇫🇷 Франция',c:400000,m:2},
- {id:'balkans',n:'⛰ Балканы',c:1500000,m:2.5},
- {id:'africa',n:'🏜 Сев. Африка',c:5000000,m:3.2},
- {id:'mideast',n:'🛢 Ближний Восток',c:20000000,m:4},
- {id:'east',n:'❄️ Восточный фронт',c:80000000,m:5},
- {id:'pacific',n:'🌴 Тихий океан',c:300000000,m:6.5},
- {id:'asia',n:'🏯 Азия',c:1000000000,m:8},
- {id:'america',n:'🗽 Америка',c:4000000000,m:10},
- {id:'world',n:'🌍 Весь мир',c:15000000000,m:14}];
+ {id:'home',n:'🏠 Родина',c:0,m:1,bg:sc('#1c3a5a','#5f93b8','#e8f3fb','#b9d4e8'),deco:'🏠🌲⛄🌲🏡'},
+ {id:'poland',n:'🇵🇱 Польша',c:25000,m:1.3,bg:sc('#2b3a4a','#6c7f90','#eef2f5','#c3ccd4'),deco:'🌲🏚🌲🌲⛪'},
+ {id:'scandi',n:'🇳🇴 Скандинавия',c:100000,m:1.6,bg:sc('#0b2a3a','#1f8f7a','#dff5f2','#9fd0cc'),deco:'🌲🏔🌲🏔🌲'},
+ {id:'france',n:'🇫🇷 Франция',c:400000,m:2,bg:sc('#3a4a7a','#e8a0b0','#e4e9dc','#b5c2a5'),deco:'🏰🌳🗼🌳🏘'},
+ {id:'balkans',n:'⛰ Балканы',c:1500000,m:2.5,bg:sc('#2f4a5a','#7a9aa8','#9aa59a','#667366'),deco:'⛰🌲⛰🏚⛰'},
+ {id:'africa',n:'🏜 Сев. Африка',c:5000000,m:3.2,bg:sc('#e8a85a','#f6d58e','#e0b062','#b98438'),deco:'🌵🏜🐪🌵🏛'},
+ {id:'mideast',n:'🛢 Ближний Восток',c:20000000,m:4,bg:sc('#b8452a','#f2a65a','#d9a35c','#9c6a2c'),deco:'🕌🛢🌴🛢🕌'},
+ {id:'east',n:'❄️ Восточный фронт',c:80000000,m:5,bg:sc('#4a5560','#aab4bd','#f4f7f9','#cfd8de'),deco:'🌲🏭🌲💥🌲'},
+ {id:'pacific',n:'🌴 Тихий океан',c:300000000,m:6.5,bg:sc('#1a6fa8','#6cc6e8','#2a8fb8','#145a82'),deco:'🌴🏝🚢🏝🌴'},
+ {id:'asia',n:'🏯 Азия',c:1000000000,m:8,bg:sc('#6a3a6a','#f2a0b8','#d6c4a0','#a08c64'),deco:'⛩🌸🏯🌸🏮'},
+ {id:'america',n:'🗽 Америка',c:4000000000,m:10,bg:sc('#1a2f5a','#5a86c4','#8a96a0','#59636d'),deco:'🏢🗽🌆🏙🏢'},
+ {id:'world',n:'🌍 Весь мир',c:15000000000,m:14,bg:sc('#05020f','#2a1a5a','#1a4a8a','#0a2a5a'),deco:'🛰🌍⭐🚀🌙'}];
 
 var RANKS=[[0,'Рядовой'],[2e3,'Сержант'],[5e4,'Лейтенант'],[1e6,'Капитан'],[2e7,'Майор'],[3e8,'Полковник'],[5e9,'Генерал'],[1e11,'Маршал']];
 
@@ -159,15 +166,15 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var clean=function(s){return String(s).replace(/[<>]/g,'').trim().slice(0,16)};
 
-var S={coins:0,total:0,taps:0,en:100,up:{},ch:[],rl:[],lc:['home'],t:Date.now(),name:'',id:'',dl:null,refBy:'',refSent:false,invN:0,invPaid:0};
+var S={coins:0,total:0,taps:0,en:100,up:{},ch:[],rl:[],lc:['home'],view:'home',t:Date.now(),name:'',id:'',dl:null,refBy:'',refSent:false,invN:0,invPaid:0};
 try{var raw=localStorage.getItem(SAVE_KEY);if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
-// Из старого сохранения берём только ник и id (прогресс сброшен)
 try{
  var old=localStorage.getItem('hoi4save2');
  if(old&&!raw){var o=JSON.parse(old);if(o.name)S.name=o.name;if(o.id)S.id=o.id;}
 }catch(e){}
 if(!S.total||S.total<S.coins)S.total=S.coins;
 if(!(S.en>=0))S.en=100;
+if(!S.view||S.lc.indexOf(S.view)<0)S.view='home';
 var u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 if(!S.id)S.id=u?'t'+u.id:'u'+Math.random().toString(36).slice(2,10);
 if(!S.name)S.name=clean(u&&u.first_name?u.first_name:'Командир'+Math.floor(100+Math.random()*900))||'Командир';
@@ -179,6 +186,7 @@ function emax(){return 100+25*(S.up.emax||0)}
 function regen(){return 1+0.2*(S.up.ereg||0)}
 function rnd(n){return Math.round(n*10)/10}
 function byId(a,id){return a.filter(function(x){return x.id===id})[0]}
+function icon(n){return n.split(' ')[0]}
 function mult(){return Math.max.apply(null,S.lc.map(function(id){return byId(LC,id).m}))}
 function pctB(){return 1+S.rl.reduce(function(a,id){var r=byId(RL,id);return a+(r?r.pct:0)},0)/100}
 function clickP(){return Math.floor((1+UP.reduce(function(a,x){return a+x.click*(S.up[x.id]||0)},0))*mult()*pctB())}
@@ -247,12 +255,25 @@ function head(){
 function item(name,desc,price,attrs,cls){
  return '<div class="item '+(cls||'')+'" '+attrs+'><div><b>'+name+'</b><div class="d">'+desc+'</div></div><div class="price">'+price+'</div></div>';
 }
+
+// Сцена на главном экране: фон локации + правители + генералы
+function scene(){
+ var l=byId(LC,S.view)||LC[0];
+ var rulers=S.rl.map(function(id){var r=byId(RL,id);return r?'<span title="'+esc(r.n)+'">'+icon(r.n)+'</span>':''}).join('');
+ var gens=S.ch.map(function(id){var c=byId(CH,id);return c?'<span title="'+esc(c.n)+'">'+icon(c.n)+'</span>':''}).join('');
+ if(!gens)gens='<span class="gh">Нанимай генералов во вкладке «Армия» — они встанут на фронт</span>';
+ var decoH='';l.deco.match(/./gu).forEach(function(ch){decoH+='<span>'+ch+'</span>'});
+ return '<div class="scene" id="scene" style="background:'+l.bg+'">'+
+  '<div class="st"><div class="sn">'+l.n+' • ×'+l.m+'</div><div class="rl">'+(rulers?'👑'+rulers:'')+'</div></div>'+
+  '<div class="deco">'+decoH+'</div>'+
+  '<button id="clk">🪖</button>'+
+  '<div class="gens">'+gens+'</div></div>';
+}
 function locStrip(){
- var best=0;LC.forEach(function(l,i){if(S.lc.indexOf(l.id)>=0)best=i});
- return '<div class="map"><div class="mt">🗺 Фронты — тап и доход ×'+mult()+'</div><div class="strip" id="strip">'+LC.map(function(l,i){
+ return '<div class="map"><div class="mt">🗺 Фронты — нажми на открытый, чтобы сменить фон; или захвати новый (бонус ×'+mult()+')</div><div class="strip" id="strip">'+LC.map(function(l,i){
   var own=S.lc.indexOf(l.id)>=0,lk=!own&&i>0&&S.lc.indexOf(LC[i-1].id)<0;
-  var cls=own?(i===best?'me':'done'):lk?'off':'';
-  return '<div class="item loc '+cls+'" data-k="lc" data-id="'+l.id+'" data-cost="'+(own?0:l.c)+'" data-locked="'+lk+'"><b>'+l.n+'</b><div class="d">×'+l.m+'</div><div class="price">'+(own?'✅':lk?'🔒':fmt(l.c)+'💰')+'</div></div>';
+  var cls=own?(l.id===S.view?'me':'done'):lk?'off':'';
+  return '<div class="item loc '+cls+'" style="background:linear-gradient(rgba(6,16,28,.45),rgba(6,16,28,.72)),'+l.bg+'" data-k="lc" data-id="'+l.id+'" data-cost="'+(own?0:l.c)+'" data-locked="'+lk+'"><b>'+l.n+'</b><div class="d">×'+l.m+'</div><div class="price">'+(own?(l.id===S.view?'📍':'✅'):lk?'🔒':fmt(l.c)+'💰')+'</div></div>';
  }).join('')+'</div></div>';
 }
 function bonus(){
@@ -275,7 +296,7 @@ function render(){
  var m=$('main');
  var oldStrip=$('strip');if(oldStrip&&tab==='tap')stripX=oldStrip.scrollLeft;
  if(tab==='tap'){
-  m.innerHTML='<div class="stage"><button id="clk">🪖</button><div class="en"><div class="enb"><i id="enf"></i></div><div id="ent"></div></div>'+locStrip()+'</div>';
+  m.innerHTML='<div class="stage">'+scene()+'<div class="en"><div class="enb"><i id="enf"></i></div><div id="ent"></div></div>'+locStrip()+'</div>';
   var st=$('strip');
   if(stripX===null){var bi=0;LC.forEach(function(l,i){if(S.lc.indexOf(l.id)>=0)bi=i});stripX=Math.max(0,(bi-1)*120)}
   st.scrollLeft=stripX;
@@ -284,8 +305,8 @@ function render(){
    if(S.en<1){toast('⚡ Нет энергии! Подожди или прокачай в «Бустах»');return}
    S.en-=1;var v=clickP();earn(v);S.taps++;head();
    var p=document.createElement('div');p.className='pop';p.textContent='+'+fmt(v);
-   p.style.left=(35+Math.random()*30)+'%';p.style.top='12%';
-   m.firstChild.appendChild(p);setTimeout(function(){p.remove()},800);
+   p.style.left=(35+Math.random()*30)+'%';p.style.top='28%';
+   $('scene').appendChild(p);setTimeout(function(){p.remove()},800);
    try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light')}catch(e){}
   });
  }else if(tab==='up'){
@@ -343,12 +364,14 @@ $('main').addEventListener('click',function(e){
  if(ab){act(ab.dataset.a);return}
  var el=e.target.closest('.item[data-k]');if(!el)return;
  var k=el.dataset.k,id=el.dataset.id,cost=Number(el.dataset.cost);
+ // Уже открытую локацию просто выбираем как фон
+ if(k==='lc'&&S.lc.indexOf(id)>=0){S.view=id;save();render();return}
  if(el.classList.contains('done')||el.classList.contains('me')||el.dataset.locked==='true'||S.coins<cost)return;
  S.coins-=cost;
  if(k==='up')S.up[id]=(S.up[id]||0)+1;
  if(k==='ch')S.ch.push(id);
  if(k==='rl')S.rl.push(id);
- if(k==='lc'){S.lc.push(id);toast('🗺 Захвачено! Множитель ×'+mult())}
+ if(k==='lc'){S.lc.push(id);S.view=id;toast('🗺 Захвачено! Множитель ×'+mult())}
  save();render();
 });
 $('nav').addEventListener('click',function(e){
@@ -396,4 +419,3 @@ render();
 </script>
 </body>
 </html>
-   
